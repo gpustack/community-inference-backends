@@ -65,6 +65,7 @@ The following community backends are currently available:
 
 - **Decision**
   - [Flide](https://github.com/OmniJev/Flide) [Docs](./flide/README.md)
+  - [vLLM Semantic Router](https://github.com/vllm-project/semantic-router) [Docs](./vllm-sr/README.md)
 
 - **Audio**
   - Speech Recognition (ASR)
