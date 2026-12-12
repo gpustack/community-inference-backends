@@ -46,6 +46,7 @@ The following community backends are currently available:
 - **LLM**
   - [DeepInfer](https://github.com/gpustack/DeepInfer-server) [Docs](./deepinfer/README.md)
   - [llama.cpp](https://github.com/ggml-org/llama.cpp)
+  - [Strata](https://github.com/Niko1221/Strata) [Docs](./strata/README.md)
   - [TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM) [Docs](https://nvidia.github.io/TensorRT-LLM/)
   - [TokenSpeed](https://github.com/lightseekorg/tokenspeed) [Docs](https://lightseek.org/tokenspeed/)
   - [Modular MAX](https://docs.modular.com/intro) [Docs](https://docs.modular.com/models/)

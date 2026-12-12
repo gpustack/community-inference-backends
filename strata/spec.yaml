@@ -1,0 +1,34 @@
+backend_name: Strata
+description: |
+  [Strata](https://github.com/Niko1221/Strata) serves OpenAI-compatible text chat
+  from a local model pack on a single NVIDIA RTX GPU (Linux x86-64, driver 580+).
+  See the [deployment guide](https://github.com/gpustack/community-inference-backends/blob/main/strata/README.md)
+  for model files, port isolation and API key settings before deploying.
+
+  **Known limitations (GPUStack v2.3.1)**
+
+  - **Scheduling:** Automatic estimates skip `.strata` weights and can overcommit the GPU.
+    Set `GPUSTACK_MODEL_VRAM_CLAIM` and `GPUSTACK_MODEL_RAM_CLAIM` in bytes per replica.
+  - **Chat Playground:** SSE keep-alive comments can cause missing text
+    ([#7119](https://github.com/gpustack/gpustack/issues/7119)).
+    Use an SSE-aware API client or set `stream: false` in the API request.
+
+health_check_path: /health
+default_run_command: >-
+  env "MODEL_PATH={{model_path}}" "PORT={{port}}" /opt/strata/entrypoint.sh run
+
+# The upstream Docker launcher reads settings from the model environment.
+default_env:
+  GPUSTACK_MODEL_RUNTIME_SHM_SIZE_GIB: "2"
+  CONTEXT: "8192"
+  PARALLEL: "1"
+  VISION: "off"
+  DRAFTING: "off"
+  TUNE: "skip"
+
+version_configs:
+  0.2.29-cuda13:
+    image_name: ghcr.io/niko1221/strata:0.2.29-cuda13
+    custom_framework: cuda
+
+default_version: 0.2.29-cuda13
