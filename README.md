@@ -66,6 +66,8 @@ The following community backends are currently available:
   - [Flide](https://github.com/OmniJev/Flide) [Docs](./flide/README.md)
 
 - **Audio**
+  - Speech Recognition (ASR)
+    - [CrispASR](https://github.com/CrispStrobe/CrispASR) [Docs](./crispasr/README.md)
   - Text-to-Music
     - [Modular MAX](https://docs.modular.com/intro) [Docs](https://docs.modular.com/models/) (MiniMax-Music3)
   - Text-to-Speech
