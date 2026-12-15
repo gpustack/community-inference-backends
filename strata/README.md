@@ -84,5 +84,5 @@ curl -fsS "${GPUSTACK_URL}/v1/chat/completions" \
   -d "{\"model\":\"${MODEL}\",\"messages\":[{\"role\":\"user\",\"content\":\"What is 19 + 23?\"}],\"stream\":false}"
 ```
 
-The [Strata icon](https://github.com/Niko1221/Strata/blob/v0.2.29/app/host/public/favicon.svg)
+The [Strata icon](https://github.com/Niko1221/Strata/blob/v0.2.29/app/desktop/src-tauri/icons/128x128.png)
 is distributed under the [upstream MIT license](./logo.LICENSE).
