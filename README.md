@@ -62,6 +62,9 @@ The following community backends are currently available:
   - [Text-Embeddings-Inference](https://github.com/huggingface/text-embeddings-inference) [Docs](https://huggingface.co/docs/text-embeddings-inference/index)
   - [mis-tei](https://www.hiascend.com/developer/ascendhub/detail/07a016975cc341f3a5ae131f2b52399d)
 
+- **Decision**
+  - [Flide](https://github.com/OmniJev/Flide) [Docs](./flide/README.md)
+
 - **Audio**
   - Text-to-Music
     - [Modular MAX](https://docs.modular.com/intro) [Docs](https://docs.modular.com/models/) (MiniMax-Music3)

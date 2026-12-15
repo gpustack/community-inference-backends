@@ -1,0 +1,40 @@
+backend_name: Flide
+description: >-
+  Flide serves Jev-style decision models over the System One API
+  (POST /v1/systemone). It returns typed answers to questions about a shared
+  input. Deploy a supported checkpoint such as OmniJev/OneJev1.6-0.8B
+  and select the Decision model category.
+
+health_check_path: /health
+default_entrypoint: flide
+default_run_command: &serve >-
+  serve --model "{{model_path}}" --host 0.0.0.0 --port {{port}}
+  --name "{{model_name}}"
+parameter_format: space
+
+common_parameters:
+  - --format
+  - --dtype
+  - --quantize
+  - --batch-invariant
+  - --tp
+  - --session-cache-gb
+  - --budget
+  - --max-request-tokens
+  - --max-running-requests
+  - --max-queued-requests
+
+default_version: 0.2.3-cuda
+version_configs:
+  0.2.3-cuda:
+    image_name: omnijev/flide:0.2.3
+    run_command: *serve
+    custom_framework: cuda
+  0.2.3-cu126:
+    image_name: omnijev/flide:0.2.3-cu126
+    run_command: *serve
+    custom_framework: cuda
+  0.2.3-rocm:
+    image_name: omnijev/flide:0.2.3-rocm
+    run_command: *serve
+    custom_framework: rocm
