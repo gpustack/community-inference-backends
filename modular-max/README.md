@@ -1,11 +1,14 @@
 # Modular MAX community backend
 
-[Modular MAX](https://docs.modular.com/intro) compiles and serves generative AI models across CPUs and NVIDIA or AMD GPUs. This backend defaults to the official MAX 26.7.0 containers and enables both the OpenAI-compatible endpoints and the Open Responses endpoint. The 26.6.0 versions remain available for existing deployments.
+[Modular MAX](https://docs.modular.com/intro) compiles and serves generative AI models across CPUs and NVIDIA or AMD GPUs. This backend defaults to the official MAX 26.8.0 containers. Versions 26.7.0 and 26.6.0 remain available for existing deployments.
 
 ## Backend versions
 
 | GPUStack version | Official image | Framework | Platforms |
 | --- | --- | --- | --- |
+| `26.8.0-cuda` | `modular/max-nvidia-full:26.8.0` | `cuda` | linux/amd64, linux/arm64 |
+| `26.8.0-rocm` | `modular/max-amd:26.8.0` | `rocm` | linux/amd64 |
+| `26.8.0-cpu` | `modular/max-nvidia-base:26.8.0` | `cpu` | linux/amd64, linux/arm64 |
 | `26.7.0-cuda` | `modular/max-nvidia-full:26.7.0` | `cuda` | linux/amd64, linux/arm64 |
 | `26.7.0-rocm` | `modular/max-amd:26.7.0` | `rocm` | linux/amd64 |
 | `26.7.0-cpu` | `modular/max-nvidia-base:26.7.0` | `cpu` | linux/amd64, linux/arm64 |
@@ -20,6 +23,12 @@ These are the device families MAX itself supports in Linux containers. Only the 
 The CPU version is meant for CPU-only workers. On a worker that has GPUs, GPUStack 2.2.3 still assigns one GPU to a `26.6.0-cpu` instance and passes it into the container: MAX computes on the CPU because of `--devices cpu`, but its processes hold about 0.5 GB of CUDA context on that GPU. GPUStack's custom-backend scheduler only considers CPU-only placement when the model has CPU offloading enabled and no GPU fits.
 
 Apple GPU execution is not included. Community backends currently run Linux containers, while Apple acceleration requires a native macOS MAX package and Metal device access. A container configuration marked as `mps` would therefore advertise hardware it cannot reach.
+
+## Upgrading to 26.8
+
+[MAX 26.8](https://max.modular.com/releases/v26.8/) uses the new Rust engine by default for supported configurations and falls back to the Python engine otherwise. Pass `--legacy` to use the previous API server and Python engine.
+
+Remove `--pipeline-role` from saved backend parameters before upgrading. MAX removed it along with headless worker mode. For speculative decoding, `--num-speculative-tokens` accepts a single width or a list such as `3,5` for adaptive verification.
 
 ## Upgrading to 26.7
 
@@ -141,7 +150,7 @@ Video generation is listed from MAX's model registry only. No Wan model was run 
 
 ## API routes
 
-The backend enables `MAX_SERVE_API_TYPES='["openai","responses"]'`. The useful route depends on the task resolved for the selected model:
+The backend keeps `MAX_SERVE_API_TYPES='["openai","responses"]'` for older versions. In 26.8, the server selects routes based on the model and task.
 
 | Model task | Route |
 | --- | --- |
@@ -192,6 +201,8 @@ Hardware support is also precision-specific. In particular, native NVFP4 matrix 
 Prefix caching is on by default and reuses prefixes that are still in the GPU KV cache (`--no-enable-prefix-caching` turns it off). The tested public 26.6.0 CUDA image had no usable host or disk KV tier: `--kv-connector-config '{"type":"rust_tiered"}'` (and its `tiered` alias) failed because the native `kv_tier_connector` extension was missing. The 26.7.0 ARM64 base image also has no importable `kv_tier_connector`; the CUDA/ROCm 26.7 images have not been checked for this extension. Source availability of the connector does not establish that a given image ships it. The `dkv` connector requires a separate native client and external block-store service, not GPUStack's LMCache settings. GPU prefix caching alone does not restore prefixes evicted from device memory.
 
 ## Validation notes
+
+For 26.8.0, the image platforms were checked against Docker Hub and the launch flags and suggested parameters against the [CLI reference](https://max.modular.com/cli/serve/). The runtime results below apply to earlier versions.
 
 For 26.7.0, `modular/max-nvidia-base:26.7.0` was run in a local Linux ARM64 Docker container with `--devices cpu`, the spec's served-model-name/port arguments, and both API types enabled. `sentence-transformers/all-MiniLM-L6-v2` compiled and became ready; `/v1/health` and `/v1/models` returned 200, and `/v1/embeddings` returned two finite 384-dimensional vectors. An unknown model name was rejected with 400. All 45 suggested parameters were present in that image's `max serve --help`. This was a direct-container CPU test, not a GPUStack deployment or CUDA/ROCm, image/audio, speculative-decoding, or extended-KV test.
 
