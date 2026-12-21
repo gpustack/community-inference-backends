@@ -19,9 +19,12 @@ Use GPUStack 2.3.1 or later for the Decision category and `/v1/systemone` routin
 
   | Backend version | Worker |
   | --- | --- |
-  | `0.2.3-cuda` (default) | NVIDIA with driver 580 or newer, Linux amd64 or arm64 |
-  | `0.2.3-cu126` | NVIDIA with a CUDA 12.6-compatible driver, Linux amd64 |
-  | `0.2.3-rocm` | AMD Instinct with ROCm 7.2 support, Linux amd64 |
+  | `0.2.5-cuda` (default) | NVIDIA with driver 580 or newer, Linux amd64 or arm64 |
+  | `0.2.5-cu126` | NVIDIA with a CUDA 12.6-compatible driver, Linux amd64 |
+  | `0.2.5-rocm` | AMD Instinct with ROCm 7.2 support, Linux amd64 |
+
+The corresponding `0.2.3-cuda`, `0.2.3-cu126`, and `0.2.3-rocm` versions
+remain available for existing deployments.
 
 GPUStack passes the checkpoint path, assigned port, and served model name to
 `flide serve`. The worker checks `GET /health` for readiness. Flide also
