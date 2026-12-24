@@ -87,7 +87,9 @@ Each backend lives in its own directory and should include:
   Usage instructions, supported models, configuration, and limitations
 
 - `logo.png` 
-  Backend logo for display in the GPUStack inference backends catalog
+  Backend logo for display in the GPUStack inference backends catalog.
+  Keep the PNG at or below 49,134 bytes so its full Base64 data URI fits
+  the 65,535-byte `TEXT` limit in MySQL and OceanBase.
 
 Additional files may be included if required by the backend.
 

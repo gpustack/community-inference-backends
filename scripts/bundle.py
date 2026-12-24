@@ -6,8 +6,8 @@ import yaml
 DIST_DIR = "dist"
 OUTPUT_FILE = os.path.join(DIST_DIR, "community-inference-backends.yaml")
 
-# Max logo size in bytes (100KB)
-MAX_LOGO_SIZE = 100 * 1024 
+# MySQL and OceanBase store the full data URI in inference_backends.icon (TEXT).
+MAX_ICON_BYTES = 65_535
 
 def remove_empty_values(data):
     if isinstance(data, dict):
@@ -26,32 +26,37 @@ def remove_empty_values(data):
         return data
 
 def get_logo_base64(path):
-    """Reads an image file and returns a base64 encoded data URI."""
-    if not os.path.exists(path):
-        return None
-    
-    # Check file size
-    size = os.path.getsize(path)
-    if size > MAX_LOGO_SIZE:
-        print(f"  Warning: Logo {os.path.basename(path)} is too large ({size/1024:.1f}KB). Recommended max is 100KB.")
-    
-    try:
-        with open(path, "rb") as image_file:
-            encoded_string = base64.b64encode(image_file.read()).decode('utf-8')
-            
-            ext = os.path.splitext(path)[1].lower()
-            mime_type = "image/png" # Default
-            if ext in [".jpg", ".jpeg"]:
-                mime_type = "image/jpeg"
-            elif ext == ".svg":
-                mime_type = "image/svg+xml"
-            elif ext == ".webp":
-                mime_type = "image/webp"
-            
-            return f"data:{mime_type};base64,{encoded_string}"
-    except Exception as e:
-        print(f"Warning: Failed to read logo {path}: {e}")
-        return None
+    """Embed the required logo using the catalog's PNG data URI format."""
+    with open(path, "rb") as image_file:
+        content = image_file.read()
+    if not content:
+        raise ValueError(f"empty {path}")
+    icon = b"data:image/png;base64," + base64.b64encode(content)
+    size = len(icon)
+    if size > MAX_ICON_BYTES:
+        raise ValueError(
+            f"{path}: encoded icon is {size} bytes, exceeds the {MAX_ICON_BYTES}-byte "
+            "TEXT limit. Compress the logo before submitting."
+        )
+    return icon.decode("ascii")
+
+
+def validate_spec(spec, names):
+    name = spec.get("backend_name") if isinstance(spec, dict) else None
+    if not isinstance(name, str) or not name.strip() or name in names:
+        raise ValueError(f"missing or duplicate backend_name: {name}")
+    versions = spec.get("version_configs")
+    if not isinstance(versions, dict) or not versions:
+        raise ValueError("missing version_configs")
+    for version, config in versions.items():
+        image = config.get("image_name") if isinstance(config, dict) else None
+        if not isinstance(image, str) or not image.strip():
+            raise ValueError(f"missing image_name for {version}")
+    default = spec.get("default_version")
+    if default not in (None, "") and default not in versions:
+        raise ValueError(f"unknown default_version: {default}")
+    names.add(name)
+
 
 def main():
     # Clean up dist dir
@@ -60,6 +65,7 @@ def main():
     os.makedirs(DIST_DIR)
 
     backends = []
+    names = set()
     
     root_dir = "."
     items = sorted(os.listdir(root_dir))
@@ -71,8 +77,8 @@ def main():
             continue
             
         spec_path = os.path.join(item_path, "spec.yaml")
-        if not os.path.exists(spec_path):
-            continue
+        if not os.path.isfile(spec_path):
+            raise SystemExit(f"Missing {spec_path}")
             
         print(f"Processing {item}...")
         
@@ -80,30 +86,15 @@ def main():
             with open(spec_path, 'r', encoding='utf-8') as f:
                 spec = yaml.safe_load(f)
                 
-            if not spec:
-                print(f"  Warning: Empty spec in {item}")
-                continue
-
-            logo_path = None
-            for ext in [".png", ".jpg", ".jpeg", ".svg", ".webp"]:
-                possible_path = os.path.join(item_path, f"logo{ext}")
-                if os.path.exists(possible_path):
-                    logo_path = possible_path
-                    break
-            
-            if logo_path:
-                logo_data = get_logo_base64(logo_path)
-                if logo_data:
-                    spec['icon'] = logo_data
-                    print(f"  - Logo embedded ({os.path.getsize(logo_path)/1024:.1f}KB)")
-            else:
-                print(f"  - No logo found")
-
+            validate_spec(spec, names)
             spec = remove_empty_values(spec)
+            spec["icon"] = get_logo_base64(os.path.join(item_path, "logo.png"))
             backends.append(spec)
-            
         except Exception as e:
-            print(f"Error processing {item}: {e}")
+            raise SystemExit(f"Error processing {item}: {e}") from e
+
+    if not backends:
+        raise SystemExit("No backends found")
 
     # Output YAML
     try:
@@ -111,7 +102,7 @@ def main():
             yaml.dump(backends, f, sort_keys=False, allow_unicode=True)
         print(f"\nSuccessfully bundled {len(backends)} backends to {OUTPUT_FILE}")
     except Exception as e:
-        print(f"Error writing YAML output: {e}")
+        raise SystemExit(f"Error writing YAML output: {e}") from e
 
 
 if __name__ == "__main__":
