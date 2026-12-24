@@ -24,8 +24,20 @@ common_parameters:
   - --max-running-requests
   - --max-queued-requests
 
-default_version: 0.2.3-cuda
+default_version: 0.2.5-cuda
 version_configs:
+  0.2.5-cuda:
+    image_name: omnijev/flide:0.2.5
+    run_command: *serve
+    custom_framework: cuda
+  0.2.5-cu126:
+    image_name: omnijev/flide:0.2.5-cu126
+    run_command: *serve
+    custom_framework: cuda
+  0.2.5-rocm:
+    image_name: omnijev/flide:0.2.5-rocm
+    run_command: *serve
+    custom_framework: rocm
   0.2.3-cuda:
     image_name: omnijev/flide:0.2.3
     run_command: *serve
