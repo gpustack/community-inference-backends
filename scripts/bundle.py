@@ -6,8 +6,8 @@ import yaml
 DIST_DIR = "dist"
 OUTPUT_FILE = os.path.join(DIST_DIR, "community-inference-backends.yaml")
 
-# Max logo size in bytes (100KB)
-MAX_LOGO_SIZE = 100 * 1024 
+# MySQL and OceanBase store the full data URI in inference_backends.icon (TEXT).
+MAX_ICON_BYTES = 65_535
 
 def remove_empty_values(data):
     if isinstance(data, dict):
@@ -31,9 +31,14 @@ def get_logo_base64(path):
         content = image_file.read()
     if not content:
         raise ValueError(f"empty {path}")
-    if len(content) > MAX_LOGO_SIZE:
-        print(f"  Warning: {path} exceeds the recommended 100KB.")
-    return "data:image/png;base64," + base64.b64encode(content).decode("ascii")
+    icon = b"data:image/png;base64," + base64.b64encode(content)
+    size = len(icon)
+    if size > MAX_ICON_BYTES:
+        raise ValueError(
+            f"{path}: encoded icon is {size} bytes, exceeds the {MAX_ICON_BYTES}-byte "
+            "TEXT limit. Compress the logo before submitting."
+        )
+    return icon.decode("ascii")
 
 
 def validate_spec(spec, names):
